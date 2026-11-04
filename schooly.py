@@ -151,6 +151,7 @@ class Overlay:
 
         self.build_ui()
         self.update_status()
+        self.root.after(300, self.focus_entry)
         self.root.after(50, self.poll)
 
         if keyboard:
@@ -197,7 +198,7 @@ class Overlay:
         # Chatbereich
         body = tk.Frame(outer, bg=BG)
         body.pack(fill="both", expand=True)
-        self.text = tk.Text(body, bg=BG, fg=FG, font=FONT_SERIF, wrap="word", bd=0, highlightthickness=0,
+        self.text = tk.Text(body, bg=BG, fg=FG, font=FONT_SERIF, wrap="word", height=10, width=10, bd=0, highlightthickness=0,
                             padx=14, pady=10, spacing1=2, spacing3=4, state="disabled", cursor="arrow")
         sb = tk.Scrollbar(body, command=self.text.yview, width=8, bd=0, relief="flat",
                           bg=BG_HEADER, troughcolor=BG, activebackground=BORDER, highlightthickness=0)
@@ -220,7 +221,7 @@ class Overlay:
 
         # Eingabe
         inp = tk.Frame(outer, bg=BG, padx=12, pady=10)
-        inp.pack(fill="x")
+        inp.pack(fill="x", side="bottom", before=body)
         box = tk.Frame(inp, bg=BORDER, padx=1, pady=1)
         box.pack(fill="x")
         inner = tk.Frame(box, bg=BG_INPUT)
@@ -233,12 +234,26 @@ class Overlay:
         self.send_btn.pack(side="right", padx=8, pady=8)
         self.send_btn.bind("<Button-1>", lambda e: self.send())
         self.entry.bind("<Return>", self.on_enter)
+        self.entry.bind("<Button-1>", lambda e: self.focus_entry())
         self.entry.focus_set()
 
         # Resize-Griff
-        grip = tk.Label(outer, text="◢", fg=BORDER, bg=BG, cursor="size_nw_se", font=("Segoe UI", 9))
+        grip = tk.Label(outer, text="◢", fg=BORDER, bg=BG, font=("Segoe UI", 9))
+        for cur in ("size_nw_se", "bottom_right_corner", "sizing"):
+            try:
+                grip.config(cursor=cur)
+                break
+            except tk.TclError:
+                continue
         grip.place(relx=1.0, rely=1.0, anchor="se")
         grip.bind("<B1-Motion>", self.resize)
+
+    def focus_entry(self):
+        try:
+            self.root.focus_force()
+            self.entry.focus_set()
+        except tk.TclError:
+            pass
 
     def drag_start(self, e):
         self._dx, self._dy = e.x_root - self.root.winfo_x(), e.y_root - self.root.winfo_y()
