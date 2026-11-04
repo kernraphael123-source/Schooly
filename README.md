@@ -5,7 +5,8 @@ Mehrere API-Keys werden unterstützt: Ist ein Key aufgebraucht (Quota/Rate-Limit
 
 ## Features
 
-- Komplett dunkles Design (Overlay, Einstellungen, Titelleiste)
+- Design "OLED Schwarz" im Claude-Code-Stil: echtes Schwarz, Monospace, `>`-Prompt, ●-Antworten, ⎿-Statuszeile, ✻-Spinner
+- Rundes Overlay (abgerundete Fensterecken unter Windows)
 - Rahmenloses, immer-im-Vordergrund-Fenster, leicht transparent
 - Globaler Hotkey (Standard: `Strg+Alt+Leertaste`) zum Ein-/Ausblenden
 - Streaming-Antworten mit einfachem Markdown (Codeblöcke, **fett**, `Code`)
@@ -53,6 +54,7 @@ python schooly.py
 ## Hinweise
 
 - Standardmodell ist `gemini-3.8-flash`. Wird ein Modell von Google abgeschaltet (Fehler 404), in ⚙ auf **Modelle laden** klicken und ein aktuelles auswählen.
+- Bei Überlastung (Fehler 503) versucht Schooly es automatisch erneut und weicht danach auf das **Ausweich-Modell** aus (einstellbar in ⚙, Standard `gemini-3.7-flash`).
 - Der globale Hotkey nutzt die Bibliothek `keyboard` (Windows).
 - Unsignierte PyInstaller-EXEs lösen bei Windows SmartScreen oder Virenscannern manchmal Fehlalarme aus.
 - `config.json` steht in der `.gitignore`. Als Vorlage dient `config.example.json`.
