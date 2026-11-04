@@ -1,0 +1,9 @@
+{
+  "keys": ["DEIN_GEMINI_KEY_1", "DEIN_GEMINI_KEY_2"],
+  "active": 0,
+  "model": "gemini-2.5-flash",
+  "auto_rotate": true,
+  "cooldown_min": 60,
+  "hotkey": "ctrl+alt+space",
+  "system_prompt": "Du bist ein hilfreicher Assistent. Antworte in der Sprache des Nutzers, klar und präzise."
+}

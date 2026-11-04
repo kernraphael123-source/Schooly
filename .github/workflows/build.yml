@@ -1,0 +1,39 @@
+name: Build EXE
+
+on:
+  push:
+    tags: ["v*"]        # z. B. git tag v1.0.0 && git push --tags
+  workflow_dispatch:     # manuell über den Actions-Tab startbar
+
+permissions:
+  contents: write        # nötig, um ein Release anzulegen
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Abhängigkeiten installieren
+        run: pip install -r requirements.txt pyinstaller
+
+      - name: EXE bauen
+        run: pyinstaller --noconfirm --onefile --windowed --name GeminiOverlay gemini_overlay.py
+
+      - name: EXE als Artifact hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeminiOverlay-windows
+          path: dist/GeminiOverlay.exe
+
+      - name: Release erstellen (nur bei Tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/GeminiOverlay.exe
+          generate_release_notes: true

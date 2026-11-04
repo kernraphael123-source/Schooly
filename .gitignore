@@ -1,0 +1,11 @@
+# Enthält deine API-Keys – NIEMALS einchecken!
+config.json
+
+# Python / Build
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.venv/
+venv/
