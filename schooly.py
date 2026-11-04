@@ -32,7 +32,7 @@ CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 DEFAULT_CONFIG = {
     "keys": [],
     "active": 0,
-    "model": "gemini-2.5-flash",
+    "model": "gemini-3.8-flash",
     "auto_rotate": True,
     "cooldown_min": 60,
     "hotkey": "ctrl+alt+space",
@@ -60,6 +60,13 @@ def load_config():
         try:
             with open(CONFIG_PATH, "r", encoding="utf-8") as f:
                 cfg.update(json.load(f))
+        except Exception:
+            pass
+    # Abgeschaltete Alt-Modelle automatisch auf das aktuelle Standardmodell umstellen
+    if cfg.get("model") in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+        cfg["model"] = DEFAULT_CONFIG["model"]
+        try:
+            save_config(cfg)
         except Exception:
             pass
     return cfg
@@ -390,6 +397,10 @@ class Overlay:
                         return
                     self.q.put(("notice", f"⟳ Key {idx + 1} aufgebraucht → wechsle zu Key {nxt + 1}"))
                     continue
+                if r.status_code == 404:
+                    self.q.put(("error", f"Modell \"{model}\" ist nicht (mehr) verfügbar. Öffne ⚙ und wähle "
+                                         f"über \"Modelle laden\" ein aktuelles Modell.\n{txt[:200]}"))
+                    return
                 self.q.put(("error", f"API-Fehler {r.status_code}: {txt[:300]}"))
                 return
 
@@ -409,7 +420,7 @@ class Overlay:
                     for cand in data.get("candidates", []):
                         for p in cand.get("content", {}).get("parts", []):
                             t = p.get("text", "")
-                            if t:
+                            if t and not p.get("thought"):
                                 full += t
                                 self.q.put(("chunk", t))
             except requests.RequestException as e:
@@ -471,7 +482,55 @@ class Overlay:
 
         label("Modell")
         model_var = tk.StringVar(value=self.cfg["model"])
-        dark_entry(w, textvariable=model_var, width=40, font=FONT).pack(anchor="w")
+        row = tk.Frame(w, bg=BG)
+        row.pack(anchor="w", fill="x")
+        dark_entry(row, textvariable=model_var, width=30, font=FONT).pack(side="left")
+        load_btn = tk.Label(row, text="Modelle laden", bg=BG_INPUT, fg=FG, font=("Segoe UI", 9),
+                            padx=10, pady=3, cursor="hand2")
+        load_btn.pack(side="left", padx=(8, 0))
+        model_status = tk.Label(w, text="", bg=BG, fg=FG_MUTED, font=("Segoe UI", 8))
+        model_status.pack(anchor="w")
+        model_list = tk.Listbox(w, height=5, bg=BG_INPUT, fg=FG, selectbackground=ACCENT, selectforeground="white",
+                                relief="flat", bd=0, highlightthickness=1, highlightbackground=BORDER,
+                                font=FONT_MONO, exportselection=False)
+
+        def pick_model(_e=None):
+            sel = model_list.curselection()
+            if sel:
+                model_var.set(model_list.get(sel[0]))
+
+        model_list.bind("<<ListboxSelect>>", pick_model)
+
+        def load_models(_e=None):
+            ks = [k.strip() for k in keys_box.get("1.0", "end").splitlines() if k.strip()]
+            if not ks:
+                model_status.config(text="Erst oben einen API-Key eintragen.", fg="#E5736A")
+                return
+            model_status.config(text="Lade …", fg=FG_MUTED)
+            w.update_idletasks()
+            try:
+                r = requests.get("https://generativelanguage.googleapis.com/v1beta/models",
+                                 params={"pageSize": 200}, headers={"x-goog-api-key": ks[0]}, timeout=15)
+                r.raise_for_status()
+                names = []
+                for m in r.json().get("models", []):
+                    name = m.get("name", "").replace("models/", "")
+                    if (name.startswith("gemini") and "generateContent" in m.get("supportedGenerationMethods", [])
+                            and not any(x in name for x in ("tts", "live", "image", "embedding", "audio",
+                                                              "transcribe", "omni"))):
+                        names.append(name)
+            except Exception as ex:
+                model_status.config(text=f"Fehler: {ex}"[:90], fg="#E5736A")
+                return
+            names.sort(reverse=True)
+            model_list.delete(0, "end")
+            for n in names:
+                model_list.insert("end", n)
+            if not model_list.winfo_ismapped():
+                model_list.pack(fill="x", after=model_status)
+            model_status.config(text=f"{len(names)} Modelle gefunden – anklicken zum Übernehmen", fg=FG_MUTED)
+
+        load_btn.bind("<Button-1>", load_models)
 
         auto_var = tk.BooleanVar(value=self.cfg["auto_rotate"])
         tk.Checkbutton(w, text="Automatisch zum nächsten Key wechseln, wenn einer aufgebraucht ist",

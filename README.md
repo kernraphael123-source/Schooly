@@ -52,6 +52,7 @@ python schooly.py
 
 ## Hinweise
 
+- Standardmodell ist `gemini-3.8-flash`. Wird ein Modell von Google abgeschaltet (Fehler 404), in ⚙ auf **Modelle laden** klicken und ein aktuelles auswählen.
 - Der globale Hotkey nutzt die Bibliothek `keyboard` (Windows).
 - Unsignierte PyInstaller-EXEs lösen bei Windows SmartScreen oder Virenscannern manchmal Fehlalarme aus.
 - `config.json` steht in der `.gitignore`. Als Vorlage dient `config.example.json`.
