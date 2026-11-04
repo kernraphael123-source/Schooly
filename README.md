@@ -1,10 +1,11 @@
-# ✻ Gemini Overlay
+# ✻ Schooly
 
-Ein schwebendes Chat-Overlay im Claude-Look, das mit der **Google Gemini API** läuft.
-Mehrere API-Keys werden unterstützt: Ist ein Key aufgebraucht (Quota/Rate-Limit), wechselt das Programm **automatisch zum nächsten**.
+Schooly ist ein schwebendes **Dark-Mode-Chat-Overlay** im Claude-Look, das mit der **Google Gemini API** läuft.
+Mehrere API-Keys werden unterstützt: Ist ein Key aufgebraucht (Quota/Rate-Limit), wechselt Schooly **automatisch zum nächsten**.
 
 ## Features
 
+- Komplett dunkles Design (Overlay, Einstellungen, Titelleiste)
 - Rahmenloses, immer-im-Vordergrund-Fenster, leicht transparent
 - Globaler Hotkey (Standard: `Strg+Alt+Leertaste`) zum Ein-/Ausblenden
 - Streaming-Antworten mit einfachem Markdown (Codeblöcke, **fett**, `Code`)
@@ -12,42 +13,45 @@ Mehrere API-Keys werden unterstützt: Ist ein Key aufgebraucht (Quota/Rate-Limit
 - Erschöpfte Keys werden nach einstellbarer Zeit wieder versucht
 - Modell, System-Prompt und Hotkey in den Einstellungen (⚙) änderbar
 
-## Download (fertige EXE)
+## Download
 
-Unter **Releases** die neueste `GeminiOverlay.exe` herunterladen und starten.
-Beim ersten Start öffnen sich die Einstellungen – dort die Gemini-API-Keys eintragen
-(einer pro Zeile). Keys gibt es kostenlos in [Google AI Studio](https://aistudio.google.com/apikey).
+Die neueste `Schooly.exe` gibt es unter **Releases → "Schooly – neuester Build"**.
+Sie wird bei jedem Push automatisch gebaut. Beim ersten Start öffnen sich die Einstellungen,
+dort die Gemini-API-Keys eintragen (einer pro Zeile). Keys gibt es kostenlos in
+[Google AI Studio](https://aistudio.google.com/apikey).
 
-> Die `config.json` (mit deinen Keys) wird **neben der EXE** gespeichert. Nicht weitergeben!
+> Die `config.json` (mit deinen Keys) liegt **neben der EXE**. Nicht weitergeben!
 
-## Selbst bauen
+## Automatischer Build (GitHub Actions)
 
-### Lokal (Windows)
+| Auslöser | Ergebnis |
+|---|---|
+| Push auf `main`/`master` | EXE wird gebaut, als Artifact gespeichert und im Release **latest** aktualisiert |
+| Tag `v*` (z. B. `v1.0.0`) | EXE wird gebaut und an ein eigenes Release gehängt |
+| Pull Request / manuell | EXE wird gebaut und als Artifact bereitgestellt |
+
+Versions-Release erstellen:
+```
+git tag v1.0.0
+git push --tags
+```
+
+## Lokal bauen (Windows)
 
 ```
 build.bat
 ```
-Ergebnis: `dist\GeminiOverlay.exe`
-
-### Über GitHub Actions
-
-1. Repo auf GitHub hochladen
-2. Entweder im Tab **Actions → Build EXE → Run workflow** starten und die EXE als Artifact laden,
-3. oder einen Release-Tag pushen – dann wird die EXE automatisch an ein Release angehängt:
-   ```
-   git tag v1.0.0
-   git push --tags
-   ```
+Ergebnis: `dist\Schooly.exe`
 
 ## Aus dem Quellcode starten
 
 ```
 pip install -r requirements.txt
-python gemini_overlay.py
+python schooly.py
 ```
 
 ## Hinweise
 
 - Der globale Hotkey nutzt die Bibliothek `keyboard` (Windows).
-- Windows SmartScreen oder Virenscanner warnen bei unsignierten PyInstaller-EXEs manchmal. Das ist ein bekanntes False-Positive-Verhalten.
+- Unsignierte PyInstaller-EXEs lösen bei Windows SmartScreen oder Virenscannern manchmal Fehlalarme aus.
 - `config.json` steht in der `.gitignore`. Als Vorlage dient `config.example.json`.

@@ -5,5 +5,5 @@
   "auto_rotate": true,
   "cooldown_min": 60,
   "hotkey": "ctrl+alt+space",
-  "system_prompt": "Du bist ein hilfreicher Assistent. Antworte in der Sprache des Nutzers, klar und präzise."
+  "system_prompt": "Du bist Schooly, ein hilfreicher Assistent. Antworte in der Sprache des Nutzers, klar und präzise."
 }
